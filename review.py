@@ -28,8 +28,9 @@ prompt = f"""Ты эксперт по 1С. Проанализируй этот �
 - Стиль кода
 """
 
-
 print("Отправляю код на проверку...")
+
+result = None  # инициализация до try
 
 try:
     response = requests.post(
@@ -37,17 +38,30 @@ try:
         json={
             'model': 'deepseek-coder:1.3b',
             'prompt': prompt,
-            'stream': False
+            'stream': False,
+            'options': {
+                'temperature': 0,
+                'seed': 42
+            }
         },
         timeout=600
     )
-    result = response.json()['response']
-
+    # Проверка HTTP-статуса
+    if response.status_code != 200:
+        error_body = response.json().get('error', response.text)
+        print(f"Ошибка Ollama. Код: {response.status_code}. Тело: {error_body}")
+    else:
+        data = response.json()
+        if 'response' in data:
+            result = data['response']
+        else:
+            print(f"В ответе нет поля 'response'. Ответ: {response.text}")
 except requests.exceptions.ConnectionError:
-    print(" Ошибка: Не удаётся подключиться к Ollama.")
+    print("Ошибка: Не удаётся подключиться к Ollama.")
     print("Проверь, что Ollama запущена (команда: ollama serve)")
 except Exception as e:
-    print(f" Произошла ошибка: {e}")
+    print(f"Произошла ошибка: {e}")
+
 
 def send_email(report_text):
     sender = os.getenv("EMAIL_SENDER")
@@ -67,4 +81,9 @@ def send_email(report_text):
     except Exception as e:
         print(f"Ошибка отправки почты: {e}")
 
-send_email(result)
+
+# Отправляем письмо только если result получен
+if result:
+    send_email(result)
+else:
+    print("Письмо не отправлено: результат ревью не получен.")
