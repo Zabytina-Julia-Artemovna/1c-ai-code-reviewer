@@ -38,7 +38,8 @@ try:
             'stream': False,
             'options': {
                 'temperature': 0,
-                'seed': 42
+                'seed': 42,
+                'num_predict': 512
             }
         },
         timeout=600
