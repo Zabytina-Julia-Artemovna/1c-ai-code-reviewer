@@ -14,3 +14,5 @@ __pycache__/
 
 .DS_Store
 Thumbs.db
+blind-set/*_review.txt
+blind-set/output_*.txt
