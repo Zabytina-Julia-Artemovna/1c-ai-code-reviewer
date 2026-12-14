@@ -2,6 +2,7 @@ import requests
 import json
 import smtplib
 from email.mime.text import MIMEText
+from email.header import Header
 import os
 import sys
 from dotenv import load_dotenv
@@ -39,7 +40,7 @@ try:
             'options': {
                 'temperature': 0,
                 'seed': 42,
-                'num_predict': 512
+                'num_predict': 1024
             }
         },
         timeout=600
@@ -66,8 +67,8 @@ def send_email(report_text):
     password = os.getenv("EMAIL_PASSWORD")
     recipient = os.getenv("EMAIL_RECIPIENT")
 
-    msg = MIMEText(report_text)
-    msg['Subject'] = "Результат ИИ-ревью кода 1С"
+    msg = MIMEText(report_text, 'plain', 'utf-8')
+    msg['Subject'] = Header("Результат ИИ-ревью кода 1С", 'utf-8')
     msg['From'] = sender
     msg['To'] = recipient
 
@@ -82,6 +83,10 @@ def send_email(report_text):
 
 # Отправляем письмо только если result получен
 if result:
+    out_path = sys.argv[1].replace('.bsl', '_review.txt')
+    with open(out_path, 'w', encoding='utf-8') as f:
+        f.write(result)
+    print(f"Ревью сохранено в {out_path}")
     send_email(result)
 else:
     print("Письмо не отправлено: результат ревью не получен.")
